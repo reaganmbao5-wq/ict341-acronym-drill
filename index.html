@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ICT341 acronym drill</title>
-<meta name="claude:search" content="A study game for an information security exam that drills about fifty acronyms such as AES, FAR, TLS, OIDC, SAST and STRIDE. Players decode acronyms in a multiple-choice quiz, match pairs against a timer, and tap framework phases into the right order, with mastery tracked per term. Deep oxford blue header with a padlock, white play area and magenta highlights. Similar to a flashcard or quiz trainer app.">
+<meta name="claude:search" content="A hard study game for an information security exam covering lectures 1 to 8: acronyms, pen testing, the Cyber Kill Chain, MITRE ATT&CK, CVSS, NIST incident response and Linux log forensics. Timed questions with look-alike answers, typed recall, scenario questions, timed matching and sequences that reset on a wrong tap. Deep oxford blue header with a padlock, white play area and magenta highlights. Similar to a flashcard or quiz trainer app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h1,h2,h3,.big{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -50,12 +50,12 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
       <svg class="lock" id="lock" viewBox="0 0 58 70" aria-hidden="true">
         <path class="sh" d="M15 32V20a14 14 0 0 1 28 0v12" fill="none" stroke="#c3cdea" stroke-width="7" stroke-linecap="round"/>
         <rect class="body" x="4" y="30" width="50" height="38" rx="8" fill="#fff" style="transition:fill .3s"/>
-        <rect x="4" y="54" width="50" height="14" rx="0" fill="#000" opacity=".08"/>
+        <rect x="4" y="54" width="50" height="14" fill="#000" opacity=".08"/>
         <circle cx="29" cy="45" r="5" fill="#0b1f4b"/><rect x="27" y="47" width="4" height="10" rx="2" fill="#0b1f4b"/>
       </svg>
       <div>
         <h1>ICT341 acronym drill</h1>
-        <p class="sub">Every acronym from your practice questions. Get a term right three times in a row and it's mastered.</p>
+        <p class="sub">Lectures 1–8. Every question is timed, the wrong answers look right, and a term only counts as mastered after three right in a row.</p>
       </div>
     </div>
     <div class="figs">
@@ -65,20 +65,30 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
     </div>
     <div class="meter"><i id="bar"></i></div>
     <nav role="tablist">
-      <button role="tab" id="t-quiz" data-m="quiz" aria-selected="true">Decode</button>
+      <button role="tab" id="t-quiz" data-m="quiz" aria-selected="true">Challenge</button>
       <button role="tab" id="t-match" data-m="match" aria-selected="false">Match</button>
       <button role="tab" id="t-order" data-m="order" aria-selected="false">In order</button>
-      <button role="tab" id="t-list" data-m="list" aria-selected="false">Study list</button>
+      <button role="tab" id="t-list" data-m="list" aria-selected="false">Study</button>
     </nav>
   </div>
 </header>
 
 <style>
-main{padding-block:22px 48px}
+main{padding-block:18px 48px}
 .hint{color:var(--mute);font-size:15px;margin:0 0 14px}
-.prog{display:flex;gap:4px;margin-bottom:18px}
+.scope{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.scope button,.chips button{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-size:14px;font-weight:500}
+.scope button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{display:flex;gap:4px;margin-bottom:12px}
 .prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
 .prog i.r{background:var(--ok)}.prog i.w{background:var(--acc)}.prog i.c{background:var(--mute)}
+.qh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.qh span{font-size:14px;font-weight:700;color:var(--mute)}
+.qh b{font:900 22px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.qh b.low{color:var(--acc)}
+.tbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.tbar i{display:block;height:100%;width:100%;background:var(--ink)}
+.tbar.low i{background:var(--acc)}
 .q{background:var(--card);border-radius:14px;padding:clamp(18px,4vw,28px);margin-bottom:14px}
 .q .ask{font-size:14px;color:var(--mute);margin:0 0 6px}
 .q .big{font-size:clamp(44px,12vw,72px);font-weight:900;letter-spacing:.01em;overflow-wrap:anywhere}
@@ -90,56 +100,66 @@ main{padding-block:22px 48px}
 .opt.r{background:var(--ok);border-color:var(--ok);color:var(--okt)}
 .opt.w{background:var(--acc);border-color:var(--acc);color:#fff}
 .opt:disabled:not(.r):not(.w){opacity:.45;cursor:default}
+form.ty{display:grid;gap:8px}
+.ty input{width:100%;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.ty input:focus{border-color:var(--ink);outline:none}
 .rev{border-left:4px solid var(--ok);padding:4px 0 4px 16px;margin:18px 0 0}
 .rev.no{border-color:var(--acc)}
-.rev .v{font:900 22px "Red Hat Display",sans-serif;margin:0}
+.rev .v{font:900 22px "Red Hat Display",sans-serif;margin:0 0 4px}
 .rev .ff{font-size:19px;margin:6px 0 4px}
-.rev .ff b{color:var(--acc);font-size:1.12em}
-.rev p{margin:0 0 4px}
+.rev .ff b,.miss .ff b,.gl .ff b{color:var(--acc)}
+.rev p{margin:0 0 6px}
+.mw{color:var(--acc);font-weight:700}
+.mn{background:var(--card);border-radius:10px;padding:10px 14px;margin:10px 0 0}
 .go{background:var(--ink);color:var(--bg);border:0;padding:12px 22px;font-weight:700;margin-top:14px}
 .ghost{background:none;border:1.5px solid var(--line);padding:11px 18px;font-weight:700;margin-top:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .end .big{font-size:clamp(56px,14vw,88px);font-weight:900}
 .miss{list-style:none;padding:0;margin:16px 0 0}
 .miss li{border-top:1px solid var(--line);padding:12px 0}
-.miss .ff b{color:var(--acc)}
-.mx{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr);gap:8px;align-items:start}
+.miss p{margin:0 0 4px}
+.mx{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);gap:8px;align-items:start}
 .mx .col{display:grid;gap:8px}
 .tile{width:100%;text-align:left;padding:10px 12px;background:var(--bg);border:1.5px solid var(--line);font-size:15px;line-height:1.3}
-.tile.k{font:700 17px "Red Hat Display",sans-serif}
+.tile.k{font:700 16px/1.25 "Red Hat Display",sans-serif}
 .tile.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .tile.r{background:var(--ok);border-color:var(--ok);color:var(--okt);opacity:.35;cursor:default}
-.tile.w{border-color:var(--acc);animation:sh .3s}
+.tile.w,.opt.shk{border-color:var(--acc);animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.timer{font:900 28px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.timer{font:900 28px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.bar2 h2{font-size:20px}
+.flash{background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;margin:0 0 12px}
 .seq{list-style:none;counter-reset:s;padding:0;margin:0 0 14px;display:grid;gap:6px}
 .seq li{counter-increment:s;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--ok);color:var(--okt);font-weight:500}
 .seq li::before{content:counter(s);font:900 18px "Red Hat Display",sans-serif;width:22px;flex:none}
-.seq li.empty{background:none;border:1.5px dashed var(--line);color:var(--mute)}
 .pool{display:grid;gap:8px}
 .srch{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 6px;padding-bottom:4px}
-.chips button{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-size:14px;font-weight:500}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .gl{list-style:none;padding:0;margin:0}
 .gl li{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:4px 14px;border-top:1px solid var(--line);padding:14px 0}
-.gl .k{font:900 22px/1.1 "Red Hat Display",sans-serif;overflow-wrap:anywhere}
-.gl .ff{margin:0;font-weight:500}.gl .ff b{color:var(--acc)}
+.gl .k{font:900 21px/1.1 "Red Hat Display",sans-serif;overflow-wrap:anywhere}
+.gl .ff{margin:0;font-weight:500}
 .gl .d{margin:2px 0 0;color:var(--mute);font-size:15px}
 .gl .lv{font-size:13px;color:var(--mute)}
 .gl .lv.m{color:var(--acc);font-weight:700}
-@media(max-width:480px){.gl li{grid-template-columns:1fr}}
-.note{font-size:13px;color:var(--mute);margin-top:28px}
+.blk{border-top:1px solid var(--line);padding:18px 0}
+.blk h3{font-size:19px;margin-bottom:10px}
+.blk ol{margin:0;padding-left:22px}
+.blk ol li{padding:2px 0}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 14px;font-size:15px}
+.pr dt{font-weight:700}.pr dd{margin:0;color:var(--mute)}
+@media(max-width:480px){.gl li,.pr{grid-template-columns:1fr}.pr dd{margin-bottom:8px}}
 </style>
 <main class="wrap" id="app" aria-live="polite"><p class="hint">Loading the drill…</p></main>
 
 <script>
 {
+/* ---------- Terms: [acronym, expansion with [initials], meaning, topic] ---------- */
 const RAW=[
 ['CIA','[C]onfidentiality, [I]ntegrity, [A]vailability','The three goals of security. Unauthorized grade changes break integrity.','Basics'],
 ['AAA','[A]uthentication, [A]uthorization, [A]ccounting','Who you are, what you may do, and a log of what you did. Together they support non-repudiation.','Basics'],
-['ACL','[A]ccess [C]ontrol [L]ist','Rules that allow or deny access. Used on firewalls to quarantine an infected host without powering it off.','Basics'],
+['ACL','[A]ccess [C]ontrol [L]ist','Allow or deny rules. Used on firewalls to quarantine an infected host without powering it off.','Basics'],
 ['RBAC','[R]ole-[B]ased [A]ccess [C]ontrol','Permissions are given to roles, not individuals, which enforces least privilege.','Basics'],
 ['MFA','[M]ulti-[F]actor [A]uthentication','Two or more of: something you know, something you have, something you are.','Identity'],
 ['SSO','[S]ingle [S]ign-[O]n','Log in once and reach many systems, even across federated domains.','Identity'],
@@ -182,45 +202,188 @@ const RAW=[
 ['CSP','[C]ontent [S]ecurity [P]olicy','Browser header listing which script sources are allowed. Blunts cross-site scripting.','AppSec'],
 ['STRIDE','[S]poofing, [T]ampering, [R]epudiation, [I]nformation disclosure, [D]enial of service, [E]levation of privilege','Threat-modeling categories, each one breaking a security property.','AppSec'],
 ['NIST','[N]ational [I]nstitute of [S]tandards and [T]echnology','US standards body that publishes the SP security guides.','Frameworks'],
-['SP 800-61r2','[S]pecial [P]ublication 800-61, [r]evision [2]','Incident handling guide: preparation; detection and analysis; containment, eradication and recovery; post-incident activity.','Frameworks'],
+['SP 800-61r2','[S]pecial [P]ublication 800-61, [r]evision [2]','Incident handling guide: preparation; detection and analysis; containment and eradication; post-incident activity.','Frameworks'],
 ['SP 800-207','[S]pecial [P]ublication 800-207','The NIST guide that defines the never-trust, always-verify network model.','Frameworks'],
-['PTES','[P]enetration [T]esting [E]xecution [S]tandard','Pen-test method: pre-engagement, intelligence gathering, threat modeling and vulnerability analysis, exploitation, reporting.','Frameworks'],
-['C2','[C]ommand and [C]ontrol','Kill chain step 6: the attacker’s remote channel to the infected host.','Frameworks']
+/* Lecture 8 */
+['PTES','[P]enetration [T]esting [E]xecution [S]tandard','Five phases under formal rules of engagement: reconnaissance, scanning, exploitation, post-exploitation, reporting.','Pen testing'],
+['OSSTMM','[O]pen [S]ource [S]ecurity [T]esting [M]ethodology [M]anual','The other structured pen-testing methodology Lecture 8 pairs with PTES.','Pen testing'],
+['RoE','[R]ules [o]f [E]ngagement','The formal written limits of a pen test: scope, targets, timing, what is allowed. Governs every PTES phase.','Pen testing'],
+['OSINT','[O]pen-[S]ource [Int]elligence','Passive recon from public sources: WHOIS, DNS, Shodan, certificate transparency logs.','Pen testing'],
+['DNS','[D]omain [N]ame [S]ystem','Maps names to IP addresses. Queried during passive recon; also abused for C2 beacons and exfiltration tunnels.','Pen testing'],
+['Nmap','[N]etwork [Map]per','Port discovery, service banner grabbing and OS fingerprinting in the Scanning phase.','Pen testing'],
+['CVE','[C]ommon [V]ulnerabilities and [E]xposures','Public ID for a known flaw. Scanners match installed software against these IDs.','Pen testing'],
+['PoC','[P]roof [o]f [C]oncept','A controlled exploit payload that proves a flaw is real (Exploitation phase), and evidence in the final report.','Pen testing'],
+['CVSS','[C]ommon [V]ulnerability [S]coring [S]ystem','0–10 severity score (v3.1/v4.0). Critical 9.0–10, High 7.0–8.9, Medium 4.0–6.9, Low 0.1–3.9.','Pen testing'],
+['VA','[V]ulnerability [A]ssessment','Automated breadth scan cataloguing every known CVE on a subnet. Limitation: false positives, doesn’t prove exploitability or chain flaws.','Pen testing'],
+['OpenVAS','[Open] [V]ulnerability [A]ssessment [S]canner','Open-source vulnerability scanner (Nessus is the commercial one). Credentialed scans log in and audit packages, so they are more accurate.','Pen testing'],
+['RCE','[R]emote [C]ode [E]xecution','Running attacker code over the network. Unauthenticated and wormable means Critical: patch in 24–72 hours.','Pen testing'],
+['SLA','[S]ervice [L]evel [A]greement','The agreed fix deadline by severity: Critical 24–72 hours, High 7–14 days, Medium 30 days, Low 90 days.','Pen testing'],
+['ATT&CK','[A]dversarial [T]actics, [T]echniques, and [C]ommon [K]nowledge','MITRE’s matrix of real attacker behaviour. Tactic = why, technique = how, with IDs like TA0001 and T1110.','ATT&CK'],
+['TTPs','[T]actics, [T]echniques and [P]rocedures','Tactic is the goal (why), technique is the method (how), procedure is the specific implementation.','ATT&CK'],
+['D3FEND','[D]etection, [D]enial, and [D]isruption [F]ramework [E]mpowering [N]etwork [D]efense','MITRE’s countermeasure catalogue mapped to ATT&CK, e.g. D3-AL account locking against brute force.','ATT&CK'],
+['RAT','[R]emote [A]ccess [T]rojan','Malware that gives remote control. Pairing one with an exploit is the Weaponization phase.','ATT&CK'],
+['C2','[C]ommand and [C]ontrol','Kill chain step 6: an outbound beacon over HTTPS or DNS. Disrupt with egress filtering, DNS sinkholing, TLS inspection.','ATT&CK'],
+['SPF','[S]ender [P]olicy [F]ramework','DNS record listing which servers may send mail for a domain. Helps break the Delivery phase.','ATT&CK'],
+['DKIM','[D]omain[K]eys [I]dentified [M]ail','A cryptographic signature on outgoing email so receivers can check it wasn’t forged.','ATT&CK'],
+['DMARC','[D]omain-based [M]essage [A]uthentication, [R]eporting and [C]onformance','Policy telling receivers what to do with mail that fails SPF and DKIM.','ATT&CK'],
+['WAF','[W]eb [A]pplication [F]irewall','Filters malicious HTTP such as SQLi and XSS. Disrupts web-exploit Delivery and enables virtual patching.','ATT&CK'],
+['ASLR','[A]ddress [S]pace [L]ayout [R]andomization','Randomizes memory locations so an exploit can’t predict where code lives. Breaks Exploitation.','ATT&CK'],
+['DEP','[D]ata [E]xecution [P]revention','Marks memory as non-executable so injected code can’t run. Breaks Exploitation.','ATT&CK'],
+['FIM','[F]ile [I]ntegrity [M]onitoring','Alerts when key files change (crontab, authorized_keys). Breaks Installation; D3FEND’s D3-FIM.','ATT&CK'],
+['EDR','[E]ndpoint [D]etection and [R]esponse','Agent on each host that watches behaviour, blocks exploits and processes, and can isolate the machine.','ATT&CK'],
+['DLP','[D]ata [L]oss [P]revention','Blocks sensitive data from leaving. Breaks Actions on Objectives.','ATT&CK'],
+['SOC','[S]ecurity [O]perations [C]enter','The blue team’s home: monitors telemetry, triages alerts, hunts threats and responds.','IR & SOC'],
+['SIEM','[S]ecurity [I]nformation and [E]vent [M]anagement','Central log collection and correlation that raises the alerts the SOC triages.','IR & SOC'],
+['SOAR','[S]ecurity [O]rchestration, [A]utomation and [R]esponse','Playbooks that enrich, contain, snapshot and escalate automatically: containment drops from hours to under 15 seconds.','IR & SOC'],
+['MTTD','[M]ean [T]ime [t]o [D]etect','Average time from intrusion to discovery. SOAR and good telemetry push it down.','IR & SOC'],
+['MTTR','[M]ean [T]ime [t]o [R]espond','Average time from detection to containment. SOAR playbooks push it down.','IR & SOC'],
+['IoC','[I]ndicator [o]f [C]ompromise','Evidence of intrusion: a malicious IP, file hash or domain. Validated during Detection and Analysis.','IR & SOC'],
+['IR','[I]ncident [R]esponse','Preparation means an IR charter, central SIEM logging, hardened endpoints and forensic jump-kits.','IR & SOC'],
+['VLAN','[V]irtual [L]ocal [A]rea [N]etwork','Used to quarantine infected hosts during containment.','IR & SOC'],
+['SDN','[S]oftware-[D]efined [N]etworking','Lets responders isolate a host instantly with ACLs instead of powering it off, so RAM evidence survives.','IR & SOC'],
+['LiME','[Li]nux [M]emory [E]xtractor','Dumps RAM as volatile evidence before anything is shut down.','IR & SOC'],
+['PAM','[P]luggable [A]uthentication [M]odules','Linux login framework that writes to auth.log. Enforcing MFA through it is part of D3-LAM.','IR & SOC'],
+['SSH','[S]ecure [Sh]ell','Encrypted remote login. Brute-forced in the Lecture 8 auth.log example.','IR & SOC'],
+['UID','[U]ser [ID]entifier','Numeric account ID. UID 0 is root, so a new UID 0 account is a backdoor (T1136).','IR & SOC']
 ];
 const T=RAW.map(([a,f,d,c])=>({a,f,d,c,p:f.replace(/[\[\]]/g,'')}));
+const L8C=new Set(['Pen testing','ATT&CK','IR & SOC']);
 const CATS=[...new Set(T.map(t=>t.c))];
+const REAL=new Set(T.map(t=>t.p.toLowerCase()));
 
+/* ---------- Look-alike word swaps (same first letter keeps the initials) ---------- */
+const SW={};
+('access:account,audit,asset,authority;acceptance:authentication,access,approval;accounting:auditing,access,assurance;address:access,allocation,application;advanced:adaptive,automated,applied;adversarial:advanced,automated,applied;agreement:authorization,assurance,audit;algorithm:architecture,authentication,assurance;analysis:assessment,audit,access;application:access,authentication,asset;architecture:authentication,assurance,access;area:access,address,asset;assessment:analysis,audit,assurance;authentication:authorization,access,accounting,assurance;authority:authentication,agent,assurance;authorization:authentication,access,accounting;automation:analysis,authentication,alerting;availability:authentication,accountability,accuracy;based:bound,biometric,binding;center:control,console,cluster;certificate:credential,cryptographic,central;cipher:code,checksum,channel;ciphertexts:ciphers,certificates,checksums;code:command,control,cipher;command:control,code,channel;common:critical,central,certified;concept:control,compliance,code;confidentiality:compliance,control,consistency;conformance:compliance,control,configuration;connect:control,channel,credential;content:control,channel,cipher;continuous:controlled,central,collaborative;control:compliance,command,credential,configuration;cryptography:certification,computing,coding;curve:cipher,code,certificate;data:digital,device,domain;decryption:digest,derivation,distribution;defense:detection,deployment,disruption;defined:distributed,dynamic,dedicated;delivery:deployment,detection,development;denial:detection,defense,delivery;detect:defend,deploy,disrupt;detection:defense,discovery,deployment,diagnosis;development:deployment,delivery,design;diffie:daemen,dobbertin;direct:dynamic,dedicated,distributed;disclosure:discovery,detection,distribution;disruption:detection,defense,delivery;domain:data,digital,device;domainkeys:DataKeys,DigitalKeys,DeviceKeys;dynamic:digital,distributed,data;elevation:escalation,exfiltration,exposure;elliptic:encrypted,exponential,extended;empowering:enforcing,enabling,enhancing;encryption:exchange,enforcement,execution;endpoint:enterprise,encrypted,event;engagement:enforcement,execution,evaluation;ephemeral:encrypted,exchange,exponential;equal:estimated,expected,effective;error:event,exception,exposure;event:endpoint,error,exchange;execution:encryption,enforcement,evaluation;exposures:exploits,errors,events;extractor:examiner,exporter,explorer;factor:function,field,filter;false:failed,fraud,fixed;file:firewall,forensic,function;firewall:filter,framework,forwarder;forgery:filtering,forwarding,fraud;framework:firewall,function,filter;generation:gateway,grade,global;hash:handshake,host,hybrid;hellman:hamming,hughes;identified:integrated,isolated,inspected;identifier:index,instance,identity;incident:intrusion,information,integrity;indicator:incident,instance,index;information:infrastructure,integrity,identity,intrusion;infrastructure:information,integration,inspection;injection:inspection,interception,integration;insecure:indirect,invalid,inline;institute:infrastructure,integration,index;integration:infrastructure,inspection,identity;integrity:identity,information,isolation;intelligence:infrastructure,integrity,interception;interconnection:integration,interface,inspection;intrusion:integrity,incident,inspection;knowledge:keys,kernels,kits;language:layer,lookup,logic;layer:link,level,logic;layout:level,location,link;level:layer,limit,link;lifecycle:logging,layer,lockdown;linux:logical,live,local;list:log,layer,lock;local:logical,linked,layered;loss:leak,log,lock;mail:message,malware,media;management:monitoring,mapping,mitigation;manual:model,matrix,method;mapper:monitor,manager,matcher;mean:maximum,median,minimum;memory:malware,module,monitoring;message:malware,monitoring,mail;messages:modules,methods,models;methodology:model,matrix,monitoring;modules:monitors,methods,mechanisms;monitoring:management,mitigation,mapping;multi:mutual,managed,minimum;name:network,node,number;national:network,nationwide,normalized;network:node,national,name;networking:nodes,naming,notification;next:network,new,native;object:operation,origin,owner;open:online,operational,outbound,organized;openid:OpenAuth,OpenSSO,OpenAccess;operations:orchestration,observation,oversight;orchestration:operations,observation,optimization;penetration:protection,privilege,perimeter;pluggable:protected,privileged,password;policy:protocol,process,privilege;prevention:protection,policy,processing;privilege:policy,protection,process;procedures:protocols,processes,policies;project:protocol,program,process;proof:process,protocol,policy;public:private,protected,primary;publication:protocol,policy,procedure;query:quick,quarantine,queue;randomization:routing,recognition,resolution;rate:ratio,risk,record;reference:request,record,resource;rejection:recognition,reporting,response;remote:restricted,role,rapid;reporting:response,recovery,routing;repudiation:replay,reconnaissance,redirection;request:response,resource,routing;respond:recover,restore,report;response:recovery,reporting,remediation;revision:release,review,register;rivest:rabin,rijmen;role:risk,remote,rule;round:request,route,random;rules:risks,roles,routes;scanner:system,sensor,scheduler;scoring:scanning,security,severity;scripting:scanning,spoofing,session;secure:standard,signed,system,safe;security:system,software,service,session;sender:secure,server,signed;server:session,service,secure;service:system,server,session,security;shamir:schneier,shannon;adleman:anderson,aumasson;shell:session,socket,server;side:session,socket,service;sign:session,secure,service;signing:security,service,session;single:secure,session,shared;site:session,server,script;software:security,system,service;source:security,system,software;space:system,stack,segment;special:standard,security,system;spoofing:sniffing,scanning,stealing;standard:system,security,scheme,signature;standards:security,systems,software;static:secure,software,signature;structured:secure,simple,standard;system:standard,service,security,scheme;systems:standards,services,security;tactics:threats,tools,targets;tampering:tracking,tunneling,theft;techniques:tools,threats,tests;technology:testing,threat,transport;testing:tracking,threat,technology,tracing;time:threat,test,trust;transport:trusted,transfer,tunnel;trip:transfer,transit,time;trojan:tunnel,token,threat;trust:threat,token,transport;user:unique,universal,unified;virtual:verified,vulnerable,validated;vulnerabilities:verifications,violations,variants;vulnerability:verification,validation,virtual;web:wide,wireless,world;worldwide:wireless,wide,web;zero:zone,zonal').split(';').forEach(x=>{const [k,v]=x.split(':');SW[k]=v.split(',')});
+
+/* ---------- Sequences: n name, s steps, d fake steps, m memory hook ---------- */
 const SEQ=[
-{n:'Lockheed Martin Cyber Kill Chain',s:['Reconnaissance','Weaponization','Delivery','Exploitation','Installation','Command and control (C2)','Actions on objectives']},
-{n:'NIST SP 800-61r2 incident handling',s:['Preparation','Detection and analysis','Containment, eradication and recovery','Post-incident activity']},
-{n:'PTES phases (5-phase grouping)',s:['Pre-engagement','Intelligence gathering','Threat modeling and vulnerability analysis','Exploitation and post-exploitation','Reporting']},
-{n:'Basic biometric workflow',s:['Capture','Extract features','Create template','Match','Decision']},
-{n:'STRIDE, letter by letter',s:['Spoofing','Tampering','Repudiation','Information disclosure','Denial of service','Elevation of privilege']},
-{n:'AAA',s:['Authentication','Authorization','Accounting']},
-{n:'Certificate issuance with a public CA',s:['Generate key pair and CSR','Submit the CSR to the CA','CA validates domain ownership','CA signs and issues the certificate']},
-{n:'SSDLC phases',s:['Plan and threat model','Design','Code','Test','Deploy','Operate and monitor']}
+{l8:1,n:'PTES phases',s:['Reconnaissance','Scanning','Exploitation','Post-exploitation','Reporting'],d:['Weaponization','Eradication'],m:'Really Smart Engineers Prove Risks: Recon, Scan, Exploit, Post-exploit, Report. All five run under the rules of engagement (RoE).'},
+{l8:1,n:'Lockheed Martin Cyber Kill Chain',s:['Reconnaissance','Weaponization','Delivery','Exploitation','Installation','Command and control (C2)','Actions on objectives'],d:['Lateral movement','Privilege escalation'],m:'Raging Wolves Don’t Eat In Calm Areas: Recon, Weaponize, Deliver, Exploit, Install, C2, Actions. Break any one link and the attack fails.'},
+{l8:1,n:'NIST SP 800-61r2 incident handling',s:['Preparation','Detection and analysis','Containment and eradication','Post-incident activity'],d:['Exploitation','Reconnaissance'],m:'Please Don’t Crash Production: Prepare, Detect, Contain, Post-incident. Lecture 8 puts restoring clean services in phase 4; the full NIST name of phase 3 is “containment, eradication and recovery”.'},
+{l8:1,n:'SOAR playbook',s:['SIEM alert trigger','Automated enrichment','Containment action','Forensic snapshot','Analyst escalation'],d:['Power off the host','Blameless lessons learned'],m:'The Engineer Calmly Saves Evidence: Trigger, Enrich, Contain, Snapshot, Escalate. Hours of triage become under 15 seconds.'},
+{l8:1,n:'Attack rebuilt from auth.log',s:['Brute force (T1110)','Valid account breach (T1078)','Sudo privilege escalation (T1548)','Backdoor UID 0 user (T1136)'],d:['Spearphishing attachment (T1566)','Exfiltration over C2 (T1041)'],m:'Knock, get in, become root, leave a key: failed, failed, accepted, sudo /bin/bash, useradd UID 0.'},
+{l8:1,n:'CVSS v3.1 ratings, worst first',s:['Critical (9.0–10.0)','High (7.0–8.9)','Medium (4.0–6.9)','Low (0.1–3.9)'],d:['Severe (8.0–9.0)','Moderate (5.0–7.0)'],m:'Cut-offs 9, 7, 4. Fix deadlines: 3 days, 2 weeks, 1 month, 3 months (24–72 h, 7–14 d, 30 d, 90 d).'},
+{l8:1,n:'ATT&CK tactics on the slide, by ID',s:['Initial access (TA0001)','Persistence (TA0003)','Privilege escalation (TA0004)','Exfiltration (TA0010)'],d:['Weaponization','Delivery'],m:'Get in (1), stay (3), rise (4), leave (10).'},
+{n:'Basic biometric workflow',s:['Capture','Extract features','Create template','Match','Decision'],d:['Hash the password','Issue a token'],m:'Cats Eat Tuna, Mice Don’t. Enrollment stops at the template; verification goes on to match and decide.'},
+{n:'STRIDE, letter by letter',s:['Spoofing','Tampering','Repudiation','Information disclosure','Denial of service','Elevation of privilege'],d:['Sniffing','Exfiltration'],m:'The word is the order: S-T-R-I-D-E.'},
+{n:'AAA',s:['Authentication','Authorization','Accounting'],d:['Availability','Encryption'],m:'Who are you? What may you do? What did you do?'},
+{n:'Certificate issuance with a public CA',s:['Generate key pair and CSR','Submit the CSR to the CA','CA validates domain ownership','CA signs and issues the certificate'],d:['CA emails you its private key','Browser installs it without checking'],m:'Make keys, ask, prove, get signed.'},
+{n:'SSDLC phases',s:['Plan and threat model','Design','Code','Test','Deploy','Operate and monitor'],d:['Reconnaissance','Weaponize'],m:'Please Do Code Tests Daily, Okay? Shift left means moving security earlier in this list.'}
 ];
 
+/* ---------- Matching sets ---------- */
 const SETS=[
-{n:'STRIDE threat and the property it breaks',p:[['Spoofing','Authentication'],['Tampering','Integrity'],['Repudiation','Non-repudiation'],['Information disclosure','Confidentiality'],['Denial of service','Availability'],['Elevation of privilege','Authorization']]},
-{n:'STRIDE threat and its main defense',p:[['Spoofing','MFA'],['Tampering','Hashes and digital signatures'],['Repudiation','Audit logs'],['Information disclosure','Encryption'],['Denial of service','Rate limiting and redundancy'],['Elevation of privilege','Least privilege']]},
+{n:'STRIDE threat → property it breaks',p:[['Spoofing','Authentication'],['Tampering','Integrity'],['Repudiation','Non-repudiation'],['Information disclosure','Confidentiality'],['Denial of service','Availability'],['Elevation of privilege','Authorization']]},
+{n:'STRIDE threat → main defense',p:[['Spoofing','MFA'],['Tampering','Hashes and digital signatures'],['Repudiation','Audit logs'],['Information disclosure','Encryption'],['Denial of service','Rate limiting and redundancy'],['Elevation of privilege','Least privilege']]},
 {n:'Which one does this?',p:[['IDS','Alerts only, out-of-band'],['IPS','Blocks inline'],['SAST','Reads source code'],['DAST','Attacks the running app'],['OAuth 2.0','Delegated access'],['OIDC','Adds user identity']]},
-{n:'Cipher facts',p:[['DES','56-bit key'],['AES','128-bit block'],['RC4','Stream cipher'],['RSA','Factoring large primes'],['ECC','Small keys, same strength'],['ElGamal','Discrete logarithm']]}
+{n:'Cipher facts',p:[['DES','56-bit key'],['AES','128-bit block'],['RC4','Stream cipher'],['RSA','Factoring large primes'],['ECC','Small keys, same strength'],['ElGamal','Discrete logarithm']]},
+{l8:1,n:'PTES phase → what happens',p:[['Reconnaissance','Passive OSINT: WHOIS, DNS, Shodan, certificate transparency'],['Scanning','Nmap ports, banner grabbing, OS fingerprinting, CVE scans'],['Exploitation','Controlled proof-of-concept payloads for initial access'],['Post-exploitation','Privilege escalation paths, credential harvesting, lateral blast radius'],['Reporting','Executive risk summary, CVSS-ranked findings, PoC evidence, fixes']]},
+{l8:1,n:'Kill chain phase → attacker action',p:[['Reconnaissance','Harvests staff emails, exposed ports, tech stacks'],['Weaponization','Pairs a RAT with an exploit payload'],['Delivery','Phishing email, USB or web exploit'],['Exploitation','Triggers a CVE or macro to run code'],['Installation','Writes backdoors, cron jobs, SSH keys'],['Command and control','Outbound beacon over HTTPS or DNS'],['Actions on objectives','Exfiltration, ransomware, sabotage']]},
+{l8:1,n:'Kill chain phase → blue-team disruption',p:[['Reconnaissance','DNS/WHOIS privacy, OSINT monitoring'],['Weaponization','Threat intel on malware builders and IOCs'],['Delivery','Email sandboxing, SPF/DKIM/DMARC, WAF'],['Exploitation','EDR exploit guard, ASLR/DEP, patching'],['Installation','File integrity monitoring, EDR process blocking'],['Command and control','Egress filtering, DNS sinkholing, TLS inspection'],['Actions on objectives','DLP, micro-segmentation, offline backups']]},
+{l8:1,n:'CVSS rating → score range',p:[['Critical','9.0–10.0'],['High','7.0–8.9'],['Medium','4.0–6.9'],['Low','0.1–3.9']]},
+{l8:1,n:'CVSS rating → fix deadline (SLA)',p:[['Critical','24–72 hours'],['High','7–14 days'],['Medium','30 days'],['Low','90 days']]},
+{l8:1,n:'CVSS rating → typical flaw',p:[['Critical','Unauthenticated RCE, wormable flaw'],['High','Privilege escalation, SQLi exfiltration, authenticated RCE'],['Medium','Reflected XSS, info disclosure, DoS needing a click'],['Low','Verbose error banners, weak cipher suites']]},
+{l8:1,n:'ATT&CK tactic → ID',p:[['Initial access','TA0001'],['Persistence','TA0003'],['Privilege escalation','TA0004'],['Exfiltration','TA0010']]},
+{l8:1,n:'ATT&CK technique ID → name',p:[['T1190','Exploit public-facing application'],['T1566','Phishing (spearphishing attachment)'],['T1053','Scheduled task / cron job'],['T1098','Account manipulation (authorized_keys)'],['T1548','Abuse elevation control (sudo)'],['T1068','Exploitation for privilege escalation'],['T1041','Exfiltration over C2 channel'],['T1048','Exfiltration over alternative protocol (DNS/ICMP)'],['T1110','Brute force'],['T1078','Valid accounts'],['T1136','Create account'],['T1071.001','Web protocol C2 beacon']]},
+{l8:1,n:'ATT&CK technique → D3FEND countermeasure',p:[['T1110 Brute force','D3-AL: account locking, Fail2ban rate limiting'],['T1053.003 Cron persistence','D3-FIM: file integrity monitoring, immutable config'],['T1548.003 Sudo abuse','D3-LAM: least-privilege sudoers, PAM MFA'],['T1071.001 Web C2 beacon','D3-NTA: traffic analysis, egress proxy allowlist']]},
+{l8:1,n:'ATT&CK technique → what the logs show',p:[['T1110 Brute force','Rapid “Failed password for invalid user” in auth.log'],['T1053.003 Cron persistence','Changes to /etc/crontab or /var/spool/cron'],['T1548.003 Sudo abuse','Unexpected sudo COMMAND=/bin/bash in auth.log'],['T1071.001 Web C2 beacon','Fixed-interval HTTPS POSTs to a rare ASN']]},
+{l8:1,n:'Log file → what it reveals',p:[['/var/log/auth.log (secure)','SSH brute force, accepted logins, sudo escalation'],['/var/log/syslog (messages)','Service crashes, insmod module loads, cron runs'],['/var/log/nginx/access.log','SQLi/XSS URLs, ../ traversal, web shell POSTs'],['/var/log/audit/audit.log','Syscall file changes, execve arguments, UID transitions']]},
+{l8:1,n:'Log file → who writes it',p:[['/var/log/auth.log (secure)','PAM, SSHD, sudo, useradd'],['/var/log/syslog (messages)','Kernel, systemd, cron'],['/var/log/nginx/access.log','Web server or reverse proxy'],['/var/log/audit/audit.log','The Linux auditd subsystem']]},
+{l8:1,n:'NIST phase → what you do',p:[['Preparation','IR charter, central SIEM logging, hardened endpoints, jump-kits'],['Detection and analysis','Triage alerts, validate IoCs, scope blast radius, timeline'],['Containment and eradication','VLAN quarantine, revoke keys, remove backdoors, patch root cause'],['Post-incident activity','Restore clean services, blameless lessons learned, update rules']]},
+{l8:1,n:'Containment and eradication: name the step',p:[['Quarantine via SDN/firewall ACLs, never power off','Network isolation'],['Dump RAM (LiME), sockets (ss -tulpn), processes (ps auxef)','Volatile evidence capture'],['SHA-256 hash every disk image and log archive','Chain of custody'],['Coordinate on channels the attacker can’t read','Out-of-band comms'],['Delete rogue SSH keys, cron jobs, web shells, accounts','Root cause removal'],['Force password resets, kill sessions, rotate API/TLS keys','Credential rotation'],['Patch or harden what was exploited','Vulnerability remediation'],['Back to production under heightened SIEM watch','Phased restoration']]},
+{l8:1,n:'Forensic command → what it captures',p:[['LiME','Full memory (RAM) dump'],['ss -tulpn','Active network sockets'],['ps auxef','Running processes as a tree'],['sha256sum','Hash for chain of custody'],['insmod','Loads a kernel module (seen in syslog)'],['useradd','Creates an account (seen in auth.log)']]},
+{l8:1,n:'Who does this?',p:[['Red team','Emulates real attackers without warning'],['Blue team','Watches SIEM/EDR, hunts, isolates hosts, patches'],['Purple team','Attackers and defenders together to close logging blind spots'],['Cybersecurity track','Runs OpenVAS/Nessus, maps to ATT&CK, leads triage'],['IT infrastructure track','rsyslog/auditd forwarding, isolates subnets, OS patches'],['Computer science track','Python log-correlation scripts, fixes vulnerable code']]},
+{l8:1,n:'Vulnerability assessment vs penetration test',p:[['VA objective','Find and rank every known CVE on a subnet'],['Pen test objective','Prove business impact by reaching crown-jewel assets'],['VA method','Automated signatures, banners, authenticated package audits'],['Pen test method','Manual exploitation, privilege escalation, lateral chaining'],['VA limitation','False positives; can’t prove or chain exploits'],['Pen test limitation','Time-boxed; misses flaws off the chosen path']]}
 ];
 
+/* ---------- Scenarios: [question, right, [wrong x3], why, lecture 8?] ---------- */
+const SC=[
+['An auth.log shows 40 “Failed password for invalid user admin” lines from one IP in a minute. Which ATT&CK technique is this?','T1110 Brute force',['T1078 Valid accounts','T1136 Create account','T1548 Abuse elevation control'],'Many rapid failures from one source is brute force. D3FEND answer: D3-AL account locking and Fail2ban.',1],
+['Right after the failures: “Accepted password for deploy from 185.220.101.4”. What just happened?','Valid account breach (T1078)',['Brute force still failing (T1110)','Sudo privilege escalation (T1548)','Backdoor account created (T1136)'],'An accepted login after the failures means a real account’s password was guessed: valid accounts.',1],
+['Then: “sudo: deploy : COMMAND=/bin/bash”. Which tactic does this serve?','Privilege escalation (TA0004)',['Persistence (TA0003)','Initial access (TA0001)','Exfiltration (TA0010)'],'deploy opened a root shell through sudo: abuse of elevation control, technique T1548.',1],
+['Then: “useradd: new user name=svc_backup, UID=0”. Why is this alarming?','UID 0 is root, so it is a hidden admin backdoor (T1136)',['UID 0 marks a disabled account','The account was made without a password','It is a normal service account'],'Any account with UID 0 has full root power. Creating one is persistence through T1136 Create account.',1],
+['Which log would show a web shell being uploaded with a POST request?','/var/log/nginx/access.log',['/var/log/auth.log','/var/log/syslog','/var/log/audit/audit.log'],'The web server’s access log records every request, including web shell POSTs, SQLi and ../ traversal.',1],
+['Which log records execve command arguments and UID transitions at syscall level?','/var/log/audit/audit.log',['/var/log/auth.log','/var/log/syslog','/var/log/nginx/access.log'],'auditd works at the syscall level, so it sees execve arguments, file changes and UID changes.',1],
+['A kernel module was loaded with insmod at 3 a.m. Where do you look first?','/var/log/syslog (or messages)',['/var/log/auth.log','/var/log/nginx/access.log','/var/log/audit/audit.log only'],'syslog collects kernel, systemd and cron events, including module loads.',1],
+['You find malware on a server. Your manager says to unplug the power now. Best response?','Isolate it with firewall/SDN ACLs instead so RAM evidence survives',['Agree: powering off stops the attack fastest','Reimage the disk straight away','Run antivirus first, then decide'],'Powering off wipes volatile evidence: memory, sockets, running processes. Network isolation contains the threat and keeps it.',1],
+['Why compute SHA-256 hashes of disk images right after collecting them?','To prove later the evidence wasn’t altered (chain of custody)',['To encrypt the evidence','To compress the images','To find the malware signature'],'A hash taken at collection lets anyone verify later that the evidence is byte-for-byte unchanged.',1],
+['The response team coordinates on the company chat, which the attacker may be reading. Which practice is broken?','Out-of-band communications',['Phased restoration','Credential rotation','Root cause removal'],'IR coordination should run on isolated channels so an attacker watching internal chat stays blind.',1],
+['Backdoors removed, passwords reset, root cause patched. Which NIST phase is this?','Containment and eradication',['Detection and analysis','Preparation','Post-incident activity'],'Removing the attacker’s foothold and patching the cause is phase 3.',1],
+['The team writes a blameless lessons-learned report and updates detection rules. NIST phase?','Post-incident activity',['Containment and eradication','Detection and analysis','Preparation'],'Phase 4 also restores verified clean services.',1],
+['Building forensic jump-kits and central SIEM logging before any attack happens. NIST phase?','Preparation',['Detection and analysis','Post-incident activity','Containment and eradication'],'Phase 1: IR charter, SIEM logging, hardened endpoints, jump-kits.',1],
+['Validating IoCs, scoping the blast radius and writing the timeline. NIST phase?','Detection and analysis',['Preparation','Containment and eradication','Post-incident activity'],'Phase 2 decides whether it’s real and how far it spread.',1],
+['Containment and eradication are separate steps. Why?','Containment stops the spread now; eradication removes the root cause after evidence is safe',['They are the same thing with two names','Eradication must happen before containment','Containment is only for malware, eradication for people'],'First stop the bleeding and preserve evidence, then clean out keys, cron jobs, shells and accounts.',1],
+['A scanner reports 300 CVEs across a subnet but can’t say which are really exploitable. What is this?','Vulnerability assessment',['Penetration test','Red team exercise','Purple team exercise'],'Breadth, automated, ranked by CVSS, with false positives: a VA.',1],
+['A tester chains a low-severity flaw with a misconfiguration to reach the payroll database. What is this?','Penetration testing',['Vulnerability assessment','Credentialed scan','SIEM triage'],'Proving real impact by chaining flaws to crown-jewel assets is what a pen test adds over a VA.',1],
+['Which scan is more accurate, and why?','Credentialed: it logs in and audits installed packages',['Uncredentialed: it sees only what outsiders see','Both are equally accurate','Uncredentialed: it runs faster'],'Logging in lets the scanner read real package versions instead of guessing from banners.',1],
+['CVSS 7.5, authenticated RCE. Rating and fix deadline?','High: fix in 7–14 days',['Critical: fix in 24–72 hours','Medium: fix in 30 days','High: fix in 30 days'],'7.0–8.9 is High. Authenticated RCE sits there; unauthenticated RCE would be Critical.',1],
+['CVSS 9.8, unauthenticated wormable RCE. Deadline?','24–72 hours (emergency patch)',['7–14 days','30 days','Next maintenance window (90 days)'],'Critical 9.0–10.0 gets an emergency patch.',1],
+['Reflected XSS needing a victim’s click, CVSS 6.1. Rating and deadline?','Medium: 30 days',['High: 7–14 days','Low: 90 days','Medium: 90 days'],'4.0–6.9 is Medium, fixed within 30 days.',1],
+['Verbose error banners and weak cipher suites, CVSS 3.1. Rating and deadline?','Low: 90 days (next maintenance window)',['Medium: 30 days','Low: 30 days','High: 7–14 days'],'0.1–3.9 is Low, fixed in the next maintenance window.',1],
+['A legacy server can’t be patched for 30 days, so a WAF rule blocks the exploit meanwhile. What is this?','Virtual patching',['Regression testing','Phased restoration','Credential rotation'],'Blocking the attack in front of the system until the real patch lands is virtual patching.',1],
+['Before a patch goes to production you confirm nothing else broke. What is this?','Regression testing',['Virtual patching','Penetration testing','Credentialed scanning'],'Patch management in Lecture 8: risk-based SLAs, virtual patching and regression testing.',1],
+['An attacker harvests staff emails, exposed ports and tech stacks. Kill chain phase?','Reconnaissance',['Weaponization','Delivery','Installation'],'Gathering information before building anything is phase 1.',1],
+['A RAT is paired with an exploit document, but nothing has been sent yet. Phase?','Weaponization',['Delivery','Exploitation','Reconnaissance'],'Building the payload is Weaponization. Sending it would be Delivery.',1],
+['A macro in an opened document triggers code execution. Phase?','Exploitation',['Delivery','Installation','Weaponization'],'Delivery got it there; running code through a flaw or macro is Exploitation.',1],
+['Malware writes a cron job and adds an SSH key to survive reboots. Kill chain phase?','Installation',['Command and control','Exploitation','Actions on objectives'],'Persistence on the host is Installation. Blue-team answer: FIM and EDR process blocking.',1],
+['An infected host beacons every 60 seconds with HTTPS POSTs to a rare ASN. Best D3FEND countermeasure?','D3-NTA: network traffic analysis and egress allowlisting',['D3-AL: account locking','D3-FIM: file integrity monitoring','D3-LAM: least-privilege sudoers'],'A fixed-interval beacon is T1071.001 web C2. Watch and restrict outbound traffic.',1],
+['Which control mainly breaks the Delivery phase?','Email sandboxing with SPF/DKIM/DMARC',['DLP blocking','DNS sinkholing','File integrity monitoring'],'Delivery arrives by phishing, USB or web exploit, so filter email and web traffic (WAF).',1],
+['DNS sinkholing and egress firewall filtering disrupt which phase?','Command and control',['Delivery','Actions on objectives','Reconnaissance'],'They cut the malware’s outbound channel home.',1],
+['DLP, micro-segmentation and immutable offline backups disrupt which phase?','Actions on objectives',['Installation','Command and control','Exploitation'],'They stop exfiltration and make ransomware survivable.',1],
+['ASLR/DEP and timely patching disrupt which phase?','Exploitation',['Delivery','Installation','Weaponization'],'They stop the vulnerable code from being turned into code execution.',1],
+['Why does the kill chain favour defenders?','Breaking any one link stops the whole attack',['Attackers must skip at least one phase','Each phase is reported to the SOC automatically','Defenders see the attack plan in advance'],'Seven sequential stages: block one and the chain collapses.',1],
+['In ATT&CK, a tactic answers ___ and a technique answers ___.','Why (the goal); how (the method)',['How; why','Who; when','What; where'],'TA IDs are goals like Persistence; T IDs are methods like T1053 cron.',1],
+['Persistence by adding a key to authorized_keys maps to which technique?','T1098 Account manipulation',['T1053 Scheduled task/cron','T1068 Exploitation for privilege escalation','T1048 Exfiltration over alternative protocol'],'Changing an account’s keys so you can log back in is account manipulation.',1],
+['Data is smuggled out through DNS or ICMP tunnelling. Which technique?','T1048 Exfiltration over alternative protocol',['T1041 Exfiltration over C2 channel','T1071 Web protocol C2','T1190 Exploit public-facing application'],'Using a different protocol from the C2 channel is the “alternative protocol” technique.',1],
+['Which tactic ID is Privilege escalation?','TA0004',['TA0003','TA0001','TA0010'],'TA0001 initial access, TA0003 persistence, TA0004 privilege escalation, TA0010 exfiltration.',1],
+['Attackers and defenders work side by side in real time to close logging blind spots. Which team?','Purple team',['Red team','Blue team','SOC tier 1'],'Purple is the collaborative feedback loop between red and blue.',1],
+['What is the headline benefit of SOAR in Lecture 8?','Containment drops from hours to under 15 seconds',['It removes the need for a SIEM','It replaces analysts entirely','It prevents all brute-force attempts'],'Automation lowers MTTD and MTTR; analysts still get the escalated ticket.',1],
+['In the SOAR playbook, what happens straight after the SIEM alert fires?','Automated enrichment (VirusTotal, AbuseIPDB, GeoIP)',['Push a firewall block rule','Archive auth.log and processes','Open a Jira ticket'],'Trigger, enrich, contain, snapshot, escalate.',1],
+['MTTD and MTTR measure:','How fast threats are detected and how fast they are responded to',['How often systems fail and get repaired','Mean time to deploy and to restore','How many threats are detected and removed'],'Mean Time to Detect and Mean Time to Respond.',1],
+['In PTES, Nmap port discovery and OS fingerprinting belong to:','Scanning',['Reconnaissance','Exploitation','Post-exploitation'],'Recon is passive OSINT; touching the target’s ports is Scanning.',1],
+['Shodan, WHOIS and certificate transparency logs belong to:','Reconnaissance (passive OSINT)',['Scanning','Post-exploitation','Reporting'],'Public sources only, nothing sent to the target yet.',1],
+['Mapping privilege escalation paths, harvesting credentials and measuring lateral blast radius:','Post-exploitation',['Exploitation','Scanning','Reporting'],'After initial access, you measure how far the breach could go.',1],
+['What governs every phase of PTES?','The rules of engagement (RoE)',['The CVSS score','The SIEM','The kill chain'],'Scope, targets, timing and limits are agreed in writing first.',1],
+['25 of 5,000 impostor attempts were accepted. What is the FAR?','0.5%',['2.5%','0.25%','5%'],'25 ÷ 5,000 = 0.005 = 0.5%.',0],
+['70 of 2,000 genuine attempts were rejected. What is the FRR?','3.5%',['1.4%','7%','0.35%'],'70 ÷ 2,000 = 0.035 = 3.5%.',0],
+['FAR is 0.5% and FRR is 3.5%. The threshold is biased toward:','Security (strict matching)',['Convenience','Neither: it sits at the EER','Speed'],'Few impostors get in, more genuine users are turned away: strict.',0],
+['You tighten the threshold to push FAR down to 0.1%. What happens?','FRR rises: more genuine users rejected, more help-desk calls',['FRR falls too','FRR stays the same','FRR becomes equal to FAR'],'FAR and FRR trade off. Lower one and the other climbs; slower throughput at the door.',0],
+['Grades were changed overnight on a password-only system. Which CIA goal is violated?','Integrity',['Confidentiality','Availability','Authentication'],'Data was altered without authorization. Authentication isn’t part of the CIA triad.',0],
+['A login form lets ’ OR 1=1 -- straight through. Best fix?','Parameterized queries',['Output encoding','Rate limiting','A content security policy'],'SQL injection is fixed by keeping input out of the query structure.',0],
+['Changing /invoice?id=7 to id=8 shows another customer’s invoice. Which flaw?','IDOR',['SSRF','XSS','CSRF'],'Direct object reference with no authorization check.',0],
+['The server fetches http://169.254.169.254 because a user supplied that URL. Which flaw?','SSRF',['IDOR','SQL injection','XSS'],'The server is tricked into requesting an internal address.',0],
+['Which test runs on source code before the app is deployed?','SAST',['DAST','A penetration test','An IPS'],'Static testing reads code; dynamic testing needs a running app.',0],
+['An inline IPS fails closed. What happens?','Traffic stops, so availability suffers',['Attacks pass unchecked','Only alerts are lost','Latency drops'],'Fail-closed blocks everything; fail-open would let attacks through.',0],
+['How many round trips does a fresh TLS 1.3 handshake take?','1-RTT (0-RTT on resumption)',['2-RTT','3-RTT','1-RTT, with certificates sent in clear'],'TLS 1.2 needs 2-RTT and sends certificates unencrypted; 1.3 encrypts them.',0],
+['Adding one bit to a key does what to brute-force effort?','Doubles it',['Adds one more guess','Squares it','Adds about 10%'],'Each extra bit doubles the key space: 2ⁿ becomes 2ⁿ⁺¹.',0],
+['A printing app gets a token to read your photos without ever seeing your password. Which standard?','OAuth 2.0 (delegated authorization)',['OIDC','SSO','MFA'],'OAuth delegates access. OIDC would add who you are on top.',0],
+['Spoofing threatens which property?','Authentication',['Integrity','Non-repudiation','Authorization'],'Pretending to be someone else defeats authentication. Defense: MFA.',0],
+['Elevation of privilege threatens which property?','Authorization',['Authentication','Availability','Confidentiality'],'Gaining rights you weren’t given breaks authorization. Defense: least privilege.',0],
+['What gives TLS 1.3 forward secrecy?','ECDHE ephemeral key exchange',['RSA key transport','AES-256','SHA-256'],'A fresh key per session means old traffic stays safe if the server key leaks.',0],
+['Why pair asymmetric with symmetric cryptography?','Asymmetric safely shares the key; symmetric encrypts bulk data fast',['Symmetric shares the key; asymmetric encrypts the data','Asymmetric is faster for bulk data','Using both doubles the key length'],'Hybrid encryption: RSA/ECC or Diffie–Hellman for the key, AES for the data.',0],
+['Which describes 1:N biometrics?','Identification: who is this person?',['Verification: are you who you claim?','Enrollment of a new template','Template protection'],'1:N searches the whole database; 1:1 checks one claimed identity.',0],
+['RSA with p = 3 and q = 11. What is φ(n)?','20',['33','32','22'],'φ(n) = (p − 1)(q − 1) = 2 × 10 = 20. n itself is 33.',0],
+['RSA with p = 3, q = 11 and e = 3. What is d?','7',['3','13','11'],'d × 3 ≡ 1 (mod 20). 7 × 3 = 21 = 1 mod 20.',0],
+['East-West traffic is:','Traffic between machines inside the network',['Traffic entering from the internet','Traffic between data centres in different time zones','Encrypted VPN traffic'],'Zero trust inspects internal (East-West) traffic, not just the perimeter (North-South).',0],
+['What can a next-generation firewall do that a Layer 3/4 stateful firewall can’t?','Identify the application and the user inside the traffic',['Filter by IP address and port','Track TCP connection state','Block by protocol number'],'NGFWs inspect up to Layer 7 with identity context and built-in IPS.',0],
+['Why is DES no longer recommended?','Its 56-bit key can be brute-forced',['Its block size is too large','It is asymmetric','It needs a 256-bit key'],'Modern hardware searches 2⁵⁶ keys quickly. Use AES.',0],
+['Why is RC4 banned from TLS?','Its keystream is biased',['It is a block cipher','Its key is fixed at 56 bits','It is too slow'],'Biases in its output leak plaintext over many messages.',0]
+].map(([q,a,w,x,l8],i)=>({id:'s'+i,q,a,w,x,l8:!!l8}));
+
+/* ---------- Helpers and state ---------- */
 const K='ict341-drill-v1';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hl=f=>esc(f).replace(/\[(.+?)\]/g,'<b>$1</b>');
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=n=>Math.random()*n|0;
 
-let S={m:{},xp:0,best:0};
-let streak=0,mode='quiz',tick=null;
-
+let S={m:{},xp:0,bt:{},f:'all'};
+let streak=0,mode='quiz',tick=null,qt=null;
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-const st=a=>S.m[a]||(S.m[a]={c:0,w:0});
-const mastered=a=>((S.m[a]&&S.m[a].c)||0)>=3;
+const mastered=k=>((S.m[k]&&S.m[k].c)||0)>=3;
+const inScope=x=>S.f!=='l8'||x;
 
 function stats(){
   const n=T.filter(t=>mastered(t.a)).length;
@@ -228,56 +391,130 @@ function stats(){
   $('#stk').textContent=streak;$('#xp').textContent=S.xp;
   $('#bar').style.width=(n/T.length*100)+'%';
 }
-function mark(t,ok){
-  const m=st(t.a);
-  if(ok){m.c++;streak++;S.xp+=10+Math.min(streak,10)*2;pop()}else{m.c=0;m.w++;streak=0}
+function mark(key,ok,gain){
+  if(key){const m=S.m[key]||(S.m[key]={c:0,w:0});if(ok)m.c++;else{m.c=0;m.w++}}
+  if(ok){streak++;S.xp+=gain||0;pop()}else streak=0;
   save();stats();
 }
 function pop(){const l=$('#lock');l.classList.add('open');setTimeout(()=>l.classList.remove('open'),650)}
+function wpick(items,key,used){
+  const free=items.filter(x=>!used.has(key(x))),src=free.length?free:items;
+  const w=src.map(x=>{const m=S.m[key(x)];return mastered(key(x))?1:4+Math.min(m?m.w:0,4)*2});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
+  while((r-=w[i])>0&&i<src.length-1)i++;
+  used.add(key(src[i]));return src[i];
+}
+function scopeRow(){return `<div class="scope" role="group" aria-label="Which lectures">${[['all','All lectures'],['l8','Lecture 8 only']].map(([v,l])=>`<button data-f="${v}" aria-pressed="${S.f===v}">${l}</button>`).join('')}</div>`}
 
-function pick(n,from){
-  let pool=(from||T).slice(),out=[];
-  while(out.length<n&&pool.length){
-    const w=pool.map(t=>{const m=S.m[t.a]||{c:0,w:0};return mastered(t.a)?1:4+Math.min(m.w,4)*2});
-    let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
-    while((r-=w[i])>0)i++;
-    out.push(pool.splice(Math.min(i,pool.length-1),1)[0]);
+/* Look-alike expansions */
+function decoys(t,tries){
+  const words=[...t.p.matchAll(/[A-Za-z]{2,}/g)].filter(m=>(SW[m[0].toLowerCase()]||[]).some(a=>a[0].toLowerCase()===m[0][0].toLowerCase()&&a.toLowerCase()!==m[0].toLowerCase()));
+  const out=new Set();if(!words.length)return [];
+  for(let k=0;k<(tries||40)&&out.size<3;k++){
+    const pick=sh(words).slice(0,Math.min(words.length,Math.random()<.5?1:2)).sort((a,b)=>b.index-a.index);
+    let s=t.p;
+    for(const m of pick){
+      const alts=SW[m[0].toLowerCase()].filter(a=>a[0].toLowerCase()===m[0][0].toLowerCase()&&a.toLowerCase()!==m[0].toLowerCase());
+      let a=alts[rnd(alts.length)];
+      if(m[0][0]===m[0][0].toUpperCase())a=a[0].toUpperCase()+a.slice(1);
+      s=s.slice(0,m.index)+a+s.slice(m.index+m[0].length);
+    }
+    if(!REAL.has(s.toLowerCase()))out.add(s);
   }
-  return out;
+  return [...out];
+}
+const EXPT=T.filter(t=>decoys(t,120).length>=3);
+const TYPT=T.filter(t=>/^[A-Za-z&\/ ]+$/.test(t.a)&&t.p.split(/\s+/).length<=10);
+
+/* Typed answers */
+const STOP=new Set(['and','of','the','for','on','to','a','an','in','with','bit','or']);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function grade(t,input){
+  const target=norm(t.p).filter(w=>!STOP.has(w)),got=norm(input),joined=got.join('');
+  const res=target.map(w=>got.some(g=>g===w||(w.length>=5&&lev(g,w)<=(w.length>=9?2:1)))||(w.length>=4&&joined.includes(w)));
+  return {ok:res.every(Boolean)&&got.length>0,res,target};
 }
 
-/* Decode quiz */
-const Q={list:[],i:0,res:[],miss:[],opts:[],dir:'f',done:false};
-function startQuiz(only){
-  Q.list=only&&only.length?sh(only):pick(10);
-  Q.i=0;Q.res=[];Q.miss=[];ask();
+/* ---------- Challenge ---------- */
+const Q={list:[],i:0,res:[],miss:[],pts:0,done:false,left:0};
+const tx=t=>`<p class="ff"><b>${esc(t.a)}</b> = ${hl(t.f)}</p><p>${esc(t.d)}</p>`;
+function makeQ(kind,used){
+  const terms=T.filter(t=>inScope(L8C.has(t.c)));
+  if(kind==='exp'){
+    const pool=EXPT.filter(t=>inScope(L8C.has(t.c)));
+    const t=wpick(pool,x=>x.a,used),d=sh(decoys(t,60)).slice(0,3);
+    if(d.length<3)return makeQ('rev',used);
+    return {k:'exp',key:t.a,lab:'Look-alike expansions',secs:20,html:`<p class="ask">Same initials, only one is real. What does this stand for?</p><div class="big">${esc(t.a)}</div>`,opts:sh([t.p,...d]),ans:t.p,ex:tx(t)};
+  }
+  if(kind==='type'){
+    const pool=TYPT.filter(t=>inScope(L8C.has(t.c)));
+    const t=wpick(pool,x=>x.a,used);
+    return {k:'type',key:t.a,t,lab:'Type it from memory',secs:50,html:`<p class="ask">Type the full name. Small spelling slips are allowed.</p><div class="big">${esc(t.a)}</div>`,ans:t.p,ex:tx(t)};
+  }
+  if(kind==='rev'){
+    const t=wpick(terms,x=>x.a,used);
+    const same=sh(T.filter(x=>x!==t&&x.c===t.c)),other=sh(T.filter(x=>x!==t&&x.c!==t.c));
+    return {k:'rev',key:t.a,lab:'Which acronym?',secs:20,html:`<p class="ask">Which acronym does this describe?</p><p class="def">${esc(t.d.split(t.a).join('____'))}</p>`,opts:sh([t.a,...[...same,...other].slice(0,3).map(x=>x.a)]),ans:t.a,ex:tx(t)};
+  }
+  if(kind==='scen'){
+    const s=wpick(SC.filter(x=>inScope(x.l8)),x=>x.id,used);
+    return {k:'scen',key:s.id,pt:s.q,lab:'Scenario',secs:35,html:`<p class="def">${esc(s.q)}</p>`,opts:sh([s.a,...s.w]),ans:s.a,ex:`<p>${esc(s.x)}</p>`};
+  }
+  const pool=SEQ.filter(x=>inScope(x.l8)),q=pool[rnd(pool.length)],n=q.s.length,r=Math.random();
+  let prompt,ans,others;
+  if(r<.45){const i=rnd(n-1);prompt=`In the ${q.n}, what comes right after “${q.s[i]}”?`;ans=q.s[i+1];others=q.s.filter((x,j)=>j!==i&&j!==i+1)}
+  else if(r<.75){const i=1+rnd(n-1);prompt=`In the ${q.n}, what comes right before “${q.s[i]}”?`;ans=q.s[i-1];others=q.s.filter((x,j)=>j!==i&&j!==i-1)}
+  else{const i=rnd(n);prompt=`In the ${q.n}, which is step ${i+1} of ${n}?`;ans=q.s[i];others=q.s.filter((x,j)=>j!==i)}
+  const opts=sh([ans,...sh([...sh(others).slice(0,2),...q.d]).slice(0,3)]);
+  return {k:'seq',key:null,pt:prompt,lab:'Sequence',secs:20,html:`<p class="def">${esc(prompt)}</p>`,opts,ans,ex:`<p>${q.s.map((s,i)=>`${i+1}. ${esc(s)}`).join('<br>')}</p><p class="mn">${esc(q.m)}</p>`};
+}
+function startQuiz(replay){
+  clearInterval(qt);
+  if(replay&&replay.length)Q.list=sh(replay).map(q=>({...q,opts:q.opts?sh(q.opts):null}));
+  else{const used=new Set();Q.list=sh(['exp','exp','exp','type','type','rev','rev','scen','scen','scen','seq','seq']).map(k=>makeQ(k,used))}
+  Q.i=0;Q.res=[];Q.miss=[];Q.pts=0;ask();
 }
 function ask(){
-  const t=Q.list[Q.i];
-  Q.done=false;
-  Q.dir=Math.random()<.6?'f':'r';
-  const same=sh(T.filter(x=>x!==t&&x.c===t.c)),other=sh(T.filter(x=>x!==t&&x.c!==t.c));
-  Q.opts=sh([t,...[...same,...other].slice(0,3)]);
+  const q=Q.list[Q.i];Q.done=false;
   const prog=Q.list.map((_,i)=>`<i class="${i<Q.i?Q.res[i]:i===Q.i?'c':''}"></i>`).join('');
-  const prompt=Q.dir==='f'
-    ?`<p class="ask">What does this stand for?</p><div class="big">${esc(t.a)}</div>`
-    :`<p class="ask">Which acronym fits this?</p><p class="def">${esc(t.d.split(t.a).join('____'))}</p>`;
-  app.innerHTML=`<div class="prog" aria-label="Question ${Q.i+1} of ${Q.list.length}">${prog}</div>
-  <div class="q">${prompt}</div>
-  <div class="opts">${Q.opts.map((o,i)=>`<button class="opt" id="o${i}" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(Q.dir==='f'?o.p:o.a)}</span></button>`).join('')}</div>
+  app.innerHTML=`${scopeRow()}<div class="prog" aria-label="Question ${Q.i+1} of ${Q.list.length}">${prog}</div>
+  <div class="qh"><span>${q.lab}</span><b id="tt">${q.secs}</b></div><div class="tbar" id="tb"><i id="tbi"></i></div>
+  <div class="q">${q.html}</div>
+  ${q.k==='type'
+    ?`<form class="ty" id="tyf" autocomplete="off"><label for="ans" class="hint" style="margin:0">Your answer</label><input id="ans" type="text" autocapitalize="off" spellcheck="false" enterkeyhint="done"><div class="row"><button class="go" id="sub" type="submit" style="margin-top:0">Check</button><button class="ghost" id="idk" type="button" style="margin-top:0">I don’t know</button></div></form>`
+    :`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" id="o${i}" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`}
   <div id="rv"></div>`;
+  if(q.k==='type')$('#ans').focus({preventScroll:true});
+  const t0=Date.now();Q.left=q.secs;clearInterval(qt);
+  qt=setInterval(()=>{
+    const left=q.secs-(Date.now()-t0)/1000;Q.left=left;
+    const bi=$('#tbi'),tt=$('#tt');if(!bi)return clearInterval(qt);
+    bi.style.width=Math.max(0,left/q.secs*100)+'%';tt.textContent=Math.max(0,Math.ceil(left));
+    const low=left<=5;$('#tb').classList.toggle('low',low);tt.classList.toggle('low',low);
+    if(left<=0){clearInterval(qt);answer(null)}
+  },100);
 }
-function answer(i){
-  if(Q.done)return;Q.done=true;
-  const t=Q.list[Q.i],ok=Q.opts[i]===t;
-  mark(t,ok);Q.res[Q.i]=ok?'r':'w';if(!ok)Q.miss.push(t);
-  Q.opts.forEach((o,j)=>{const b=$('#o'+j);b.disabled=true;if(o===t)b.classList.add('r');else if(j===i)b.classList.add('w')});
-  const m=st(t.a);
+function answer(v){
+  if(Q.done)return;Q.done=true;clearInterval(qt);
+  const q=Q.list[Q.i];let ok,extra='';
+  if(q.k==='type'){
+    $('#ans').disabled=true;$('#sub').disabled=true;$('#idk').disabled=true;
+    if(v){const g=grade(T.find(t=>t.a===q.key),v);ok=g.ok;extra=`<p>You typed: ${esc(v)}</p>${ok?'':`<p>Missing or wrong: ${g.target.filter((w,i)=>!g.res[i]).map(w=>`<span class="mw">${esc(w)}</span>`).join(', ')}</p>`}`}else ok=false;
+  }else{
+    ok=v!==null&&q.opts[v]===q.ans;
+    q.opts.forEach((o,j)=>{const b=$('#o'+j);b.disabled=true;if(o===q.ans)b.classList.add('r');else if(j===v)b.classList.add('w')});
+  }
+  const gain=ok?10+Math.max(0,Math.ceil(Q.left))+Math.min(streak+1,10)*2:0;
+  Q.pts+=gain;mark(q.key,ok,gain);
+  Q.res[Q.i]=ok?'r':'w';if(!ok)Q.miss.push(q);
+  const timeUp=v===null;
+  const m=q.key&&S.m[q.key];
   $('#rv').innerHTML=`<div class="rev ${ok?'':'no'}">
-    <p class="v">${ok?(streak>2?streak+' in a row':'Correct'):'Not quite'}</p>
-    <p class="ff"><b>${esc(t.a)}</b> = ${hl(t.f)}</p>
-    <p>${esc(t.d)}</p>
-    <p class="lv" style="color:var(--mute);font-size:14px">${mastered(t.a)?'Mastered':m.c+' of 3 toward mastery'}</p>
+    <p class="v">${ok?(streak>2?streak+' in a row, +'+gain:'Correct, +'+gain):timeUp?'Time’s up':'Not quite'}</p>
+    ${!ok&&q.k!=='type'&&q.k!=='exp'&&q.k!=='rev'?`<p><b>Answer:</b> ${esc(q.ans)}</p>`:''}
+    ${extra}${q.ex}
+    ${q.key?`<p style="color:var(--mute);font-size:14px">${mastered(q.key)?'Mastered':(m?m.c:0)+' of 3 toward mastery'}</p>`:''}
   </div>
   <button class="go" id="nx">${Q.i+1<Q.list.length?'Next question':'See results'}</button>`;
   $('#nx').focus({preventScroll:true});
@@ -286,33 +523,38 @@ function answer(i){
 function next(){Q.i++;if(Q.i<Q.list.length)ask();else endQuiz()}
 function endQuiz(){
   const right=Q.res.filter(r=>r==='r').length;
-  app.innerHTML=`<div class="end"><p class="hint">Round complete</p>
+  app.innerHTML=`${scopeRow()}<div class="end"><p class="hint">Round complete, ${Q.pts} points</p>
   <div class="big">${right}/${Q.list.length}</div>
-  <p>${right===Q.list.length?'Clean sweep. The drill will now lean on terms you haven’t mastered yet.':'Terms you miss come back more often until you get them three times in a row.'}</p>
-  <div class="row">${Q.miss.length?`<button class="go" id="again-miss">Drill the ${Q.miss.length} I missed</button>`:''}<button class="${Q.miss.length?'ghost':'go'}" id="again">New round</button></div>
-  ${Q.miss.length?`<ul class="miss">${Q.miss.map(t=>`<li><p class="ff" style="margin:0"><b>${esc(t.a)}</b> = ${hl(t.f)}</p><p style="margin:2px 0 0;color:var(--mute)">${esc(t.d)}</p></li>`).join('')}</ul>`:''}</div>`;
+  <p>${right===Q.list.length?'Clean sweep. Next round leans harder on what you haven’t mastered.':right>=8?'Solid. Misses come back more often until you get them three times running.':'Tough round. Drill the misses now while they’re fresh.'}</p>
+  <div class="row">${Q.miss.length?`<button class="go" id="again-miss">Retry the ${Q.miss.length} I missed</button>`:''}<button class="${Q.miss.length?'ghost':'go'}" id="again">New round</button></div>
+  ${Q.miss.length?`<ul class="miss">${Q.miss.map(q=>`<li>${q.pt?`<p><b>${esc(q.lab)}:</b> ${esc(q.pt)}<br><b>Answer:</b> ${esc(q.ans)}</p>`:''}${q.ex}</li>`).join('')}</ul>`:''}</div>`;
 }
 
-/* Match */
-const M={r:0,pairs:[],right:[],sel:null,selR:null,got:0,err:0,t0:0,bad:new Set()};
+/* ---------- Match ---------- */
+const M={r:0,order:[],pairs:[],right:[],sel:null,selR:null,got:0,err:0,t0:0,bad:new Set()};
 function startMatch(){
+  clearInterval(tick);
+  const sets=SETS.filter(s=>inScope(s.l8));
   M.r++;
-  if(M.r%2===0){
-    const set=SETS[(M.r/2-1)%SETS.length];
-    M.name=set.n;M.pairs=sh(set.p).map(([l,r])=>({l,r,t:T.find(x=>x.a===l)||null}));
+  if(M.r%3===0){
+    const terms=T.filter(t=>inScope(L8C.has(t.c)));
+    const used=new Set(),ts=[];for(let i=0;i<5;i++)ts.push(wpick(terms,x=>x.a,used));
+    M.name='Acronym → what it does';M.pairs=ts.map(t=>({l:t.a,r:t.d.split(t.a).join('____'),t}));
   }else{
-    M.name='Acronym and what it stands for';
-    M.pairs=pick(5).map(t=>({l:t.a,r:t.p,t}));
+    if(!M.order.length)M.order=sh(sets.map((_,i)=>i));
+    const set=sets[M.order.pop()%sets.length];
+    M.name=set.n;M.pairs=sh(set.p).slice(0,6).map(([l,r])=>({l,r,t:T.find(x=>x.a===l)||null}));
   }
-  M.right=sh(M.pairs.map((_,i)=>i));M.sel=null;M.selR=null;M.got=0;M.err=0;M.bad=new Set();M.t0=Date.now();
-  app.innerHTML=`<div class="bar2"><div><h2 style="font-size:20px">${esc(M.name)}</h2><p class="hint" style="margin:4px 0 0">Tap one on each side to pair them.</p></div><div class="timer" id="tm">0.0</div></div>
+  M.right=sh(M.pairs.map((_,i)=>i));M.sel=M.selR=null;M.got=0;M.err=0;M.bad=new Set();M.t0=Date.now();
+  const best=S.bt[M.name];
+  app.innerHTML=`${scopeRow()}<div class="bar2"><div><h2>${esc(M.name)}</h2><p class="hint" style="margin:4px 0 0">Pair them up. Each mistake adds 3 seconds.${best?` Your best: ${best.toFixed(1)} s.`:''}</p></div><div class="timer" id="tm">0.0</div></div>
   <div class="mx"><div class="col">${M.pairs.map((p,i)=>`<button class="tile k" id="L${i}" data-l="${i}">${esc(p.l)}</button>`).join('')}</div>
   <div class="col">${M.right.map(i=>`<button class="tile" id="R${i}" data-r="${i}">${esc(M.pairs[i].r)}</button>`).join('')}</div></div>
   <div id="mr"></div>`;
-  clearInterval(tick);tick=setInterval(()=>{const e=$('#tm');if(e)e.textContent=((Date.now()-M.t0)/1000).toFixed(1)},100);
+  tick=setInterval(()=>{const e=$('#tm');if(e)e.textContent=((Date.now()-M.t0)/1000+M.err*3).toFixed(1)},100);
 }
 function tapMatch(side,i){
-  const b=$('#'+side+i);if(b.classList.contains('r'))return;
+  const b=$('#'+side+i);if(!b||b.classList.contains('r'))return;
   if(side==='L'){if(M.sel!==null)$('#L'+M.sel).classList.remove('sel');M.sel=i}else{if(M.selR!==null)$('#R'+M.selR).classList.remove('sel');M.selR=i}
   b.classList.add('sel');
   if(M.sel===null||M.selR===null)return;
@@ -320,73 +562,100 @@ function tapMatch(side,i){
   L.classList.remove('sel');R.classList.remove('sel');
   if(M.sel===M.selR){
     L.classList.add('r');R.classList.add('r');L.disabled=R.disabled=true;M.got++;
-    if(p.t&&!M.bad.has(M.sel))mark(p.t,true);
+    if(p.t&&!M.bad.has(M.sel))mark(p.t.a,true,0);
   }else{
-    M.err++;
-    if(p.t&&!M.bad.has(M.sel)){M.bad.add(M.sel);mark(p.t,false)}
+    M.err++;streak=0;stats();
+    if(p.t&&!M.bad.has(M.sel)){M.bad.add(M.sel);mark(p.t.a,false)}
     [L,R].forEach(x=>{x.classList.remove('w');void x.offsetWidth;x.classList.add('w')});
   }
   M.sel=M.selR=null;
   if(M.got===M.pairs.length){
     clearInterval(tick);
-    const s=((Date.now()-M.t0)/1000).toFixed(1);
-    if(!M.err)S.xp+=25;save();stats();
-    $('#mr').innerHTML=`<div class="rev ${M.err?'no':''}"><p class="v">${s} seconds, ${M.err} ${M.err===1?'mistake':'mistakes'}</p><p>${M.err?'Mistaken pairs count as misses and will come back in Decode.':'No mistakes, 25 bonus points.'}</p></div>
-    <button class="go" id="nm">Next set</button>`;
+    const s=(Date.now()-M.t0)/1000+M.err*3,best=S.bt[M.name],rec=!best||s<best;
+    if(rec)S.bt[M.name]=s;
+    const gain=M.err?10:25;S.xp+=gain;save();stats();
+    $('#tm').textContent=s.toFixed(1);
+    $('#mr').innerHTML=`<div class="rev ${M.err?'no':''}"><p class="v">${s.toFixed(1)} seconds${rec?', new best':''}</p><p>${M.err?`${M.err} ${M.err===1?'mistake':'mistakes'} added ${M.err*3} seconds. Missed acronyms come back more in Challenge.`:'No mistakes.'} +${gain} points.</p></div>
+    <div class="row"><button class="go" id="nm">Next set</button></div>`;
     $('#nm').focus({preventScroll:true});
   }
 }
 
-/* In order */
-const O={k:-1,order:sh(SEQ.map((_,i)=>i)),placed:0,err:0,pool:[]};
-function startOrder(){
-  O.k=(O.k+1)%SEQ.length;
-  const q=SEQ[O.order[O.k]];O.q=q;O.placed=0;O.err=0;O.pool=sh(q.s.map((_,i)=>i));
+/* ---------- In order ---------- */
+const O={order:[],q:null,placed:0,resets:0,pool:[],shown:false};
+function startOrder(same){
+  const seqs=SEQ.filter(s=>inScope(s.l8));
+  if(!same||!O.q){if(!O.order.length)O.order=sh(seqs.map((_,i)=>i));O.q=seqs[O.order.pop()%seqs.length]}
+  O.placed=0;O.resets=0;O.shown=false;O.pool=sh([...O.q.s.map((s,i)=>({s,i})),...O.q.d.map(s=>({s,i:-1}))]);
   drawOrder();
 }
-function drawOrder(){
-  const q=O.q,done=O.placed===q.s.length;
-  app.innerHTML=`<div class="bar2"><div><h2 style="font-size:20px">${esc(q.n)}</h2><p class="hint" style="margin:4px 0 0">Tap the steps from first to last.</p></div><div class="timer">${O.placed}/${q.s.length}</div></div>
-  <ol class="seq">${q.s.map((s,i)=>i<O.placed?`<li>${esc(s)}</li>`:i===O.placed&&!done?`<li class="empty">Step ${i+1}?</li>`:'').join('')}</ol>
-  ${done?`<div class="rev ${O.err?'no':''}"><p class="v">${O.err?O.err+(O.err===1?' wrong tap':' wrong taps'):'Perfect order'}</p></div>
+function drawOrder(msg){
+  const q=O.q,n=q.s.length,done=O.placed===n;
+  app.innerHTML=`${scopeRow()}<div class="bar2"><div><h2>${esc(q.n)}</h2><p class="hint" style="margin:4px 0 0">${done?'':'Tap first to last. Two options are fakes. One wrong tap sends you back to step 1.'}</p></div><div class="timer">${O.placed}/${n}</div></div>
+  ${msg?`<p class="flash" role="alert">${msg}</p>`:''}
+  ${O.placed?`<ol class="seq">${q.s.slice(0,O.placed).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+  ${done?`<div class="rev ${O.resets||O.shown?'no':''}"><p class="v">${O.shown?'Revealed':O.resets?`Done after ${O.resets} ${O.resets===1?'restart':'restarts'}`:'Perfect order, +20'}</p><p class="mn">${esc(q.m)}</p></div>
   <div class="row"><button class="go" id="no">Next sequence</button><button class="ghost" id="ro">Try this one again</button></div>`
-  :`<div class="pool">${O.pool.filter(i=>i>=O.placed).map(i=>`<button class="opt" id="P${i}" data-p="${i}"><span>${esc(q.s[i])}</span></button>`).join('')}</div>
-  <button class="ghost" id="so">Show the answer</button>`}`;
-  if(done){if(!O.err){S.xp+=15;save();stats()}$('#no').focus({preventScroll:true})}
+  :`<div class="pool">${O.pool.filter(x=>x.i<0||x.i>=O.placed).map((x,j)=>`<button class="opt" id="P${j}" data-p="${O.pool.indexOf(x)}"><span>${esc(x.s)}</span></button>`).join('')}</div>
+  <button class="ghost" id="so">Give up and show the order</button>`}`;
+  if(done){$('#no').focus({preventScroll:true})}
 }
-function tapOrder(i){
-  if(i===O.placed){O.placed++;drawOrder()}
-  else{O.err++;const b=$('#P'+i);b.classList.remove('w');void b.offsetWidth;b.classList.add('w');setTimeout(()=>b.classList.remove('w'),450)}
+function tapOrder(k){
+  const x=O.pool[k];
+  if(x.i===O.placed){
+    O.placed++;
+    if(O.placed===O.q.s.length&&!O.resets&&!O.shown){S.xp+=20;streak++;save();stats();pop()}
+    drawOrder();
+  }else{
+    O.resets++;streak=0;stats();
+    const what=x.i<0?`“${x.s}” isn’t part of this sequence.`:`“${x.s}” is step ${x.i+1}, not step ${O.placed+1}.`;
+    O.placed=0;O.pool=sh(O.pool);
+    drawOrder(`${what} Start again from step 1.`);
+  }
 }
 
-/* Study list */
-let L={q:'',c:'All'};
+/* ---------- Study ---------- */
+const LS={q:'',c:'All',v:'terms'};
 function startList(){
-  app.innerHTML=`<label for="q" class="hint" style="display:block">Search the ${T.length} terms</label>
-  <input class="srch" id="q" type="search" placeholder="Try FAR, firewall or token" value="${esc(L.q)}" autocomplete="off">
-  <div class="chips" id="ch">${['All',...CATS].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===L.c}">${esc(c)}</button>`).join('')}</div>
-  <ul class="gl" id="gl"></ul>
-  <p class="note">The five PTES phases here are the common grouping; if your lecture slides name them differently, use the slide names.</p>`;
-  drawList();
+  app.innerHTML=`<div class="chips" role="group" aria-label="Study view" style="margin-top:0">${[['terms','Acronyms'],['seq','Sequences'],['pairs','Tables to know'],['scen','Scenarios']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${LS.v===v}">${l}</button>`).join('')}</div><div id="sv"></div>`;
+  drawStudy();
 }
-function drawList(){
-  const q=L.q.trim().toLowerCase();
-  const rows=T.filter(t=>(L.c==='All'||t.c===L.c)&&(!q||(t.a+' '+t.p+' '+t.d).toLowerCase().includes(q)));
+function drawStudy(){
+  const sv=$('#sv');
+  if(LS.v==='terms'){
+    sv.innerHTML=`<label for="q" class="hint" style="display:block;margin-top:10px">Search ${T.length} acronyms</label>
+    <input class="srch" id="q" type="search" placeholder="Try SOAR, kill chain or token" value="${esc(LS.q)}" autocomplete="off">
+    <div class="chips" id="ch">${['All',...CATS].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===LS.c}">${esc(c)}</button>`).join('')}</div>
+    <ul class="gl" id="gl"></ul>`;
+    drawTerms();
+  }else if(LS.v==='seq'){
+    sv.innerHTML=SEQ.map(q=>`<div class="blk"><h3>${esc(q.n)}</h3><ol>${q.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="mn">${esc(q.m)}</p></div>`).join('');
+  }else if(LS.v==='pairs'){
+    sv.innerHTML=SETS.map(s=>`<div class="blk"><h3>${esc(s.n)}</h3><dl class="pr">${s.p.map(([l,r])=>`<dt>${esc(l)}</dt><dd>${esc(r)}</dd>`).join('')}</dl></div>`).join('');
+  }else{
+    sv.innerHTML=`<p class="hint" style="margin-top:10px">Read these once, then try them under the timer in Challenge.</p>`+SC.map(s=>`<div class="blk"><p style="margin:0 0 6px;font-weight:500">${esc(s.q)}</p><p style="margin:0 0 4px"><b style="color:var(--acc)">${esc(s.a)}</b></p><p style="margin:0;color:var(--mute);font-size:15px">${esc(s.x)}</p></div>`).join('');
+  }
+}
+function drawTerms(){
+  const q=LS.q.trim().toLowerCase();
+  const rows=T.filter(t=>(LS.c==='All'||t.c===LS.c)&&(!q||(t.a+' '+t.p+' '+t.d).toLowerCase().includes(q)));
   $('#gl').innerHTML=rows.length?rows.map(t=>{const m=S.m[t.a]||{c:0};return `<li><div><div class="k">${esc(t.a)}</div><div class="lv ${mastered(t.a)?'m':''}">${mastered(t.a)?'Mastered':m.c+' of 3'}</div></div><div><p class="ff">${hl(t.f)}</p><p class="d">${esc(t.d)}</p></div></li>`}).join('')
-  :`<li><div></div><p class="d">No term matches “${esc(L.q)}”. Clear the search or pick All.</p></li>`;
+  :`<li><div></div><p class="d">No acronym matches “${esc(LS.q)}”. Clear the search or pick All.</p></li>`;
 }
 
-/* Wiring */
-const RUN={quiz:()=>startQuiz(),match:startMatch,order:startOrder,list:startList};
+/* ---------- Wiring ---------- */
+const RUN={quiz:()=>startQuiz(),match:startMatch,order:()=>startOrder(),list:startList};
 function go(m){
-  mode=m;clearInterval(tick);
+  mode=m;clearInterval(tick);clearInterval(qt);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
   RUN[m]();
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.m)});
 app.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.i!==undefined)answer(+b.dataset.i);
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.f!==undefined){S.f=b.dataset.f;save();M.order=[];O.order=[];O.q=null;go(mode)}
+  else if(b.dataset.i!==undefined)answer(+b.dataset.i);
+  else if(b.id==='idk')answer('');
   else if(b.id==='nx')next();
   else if(b.id==='again')startQuiz();
   else if(b.id==='again-miss')startQuiz(Q.miss.slice());
@@ -395,11 +664,13 @@ app.addEventListener('click',e=>{
   else if(b.id==='nm')startMatch();
   else if(b.dataset.p!==undefined)tapOrder(+b.dataset.p);
   else if(b.id==='no')startOrder();
-  else if(b.id==='ro'){O.k--;O.k=(O.k+SEQ.length)%SEQ.length;startOrder()}
-  else if(b.id==='so'){O.err+=O.q.s.length-O.placed;O.placed=O.q.s.length;drawOrder()}
-  else if(b.dataset.c!==undefined){L.c=b.dataset.c;document.querySelectorAll('#ch button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawList()}
+  else if(b.id==='ro')startOrder(true);
+  else if(b.id==='so'){O.shown=true;O.placed=O.q.s.length;streak=0;stats();drawOrder()}
+  else if(b.dataset.v!==undefined){LS.v=b.dataset.v;startList()}
+  else if(b.dataset.c!==undefined){LS.c=b.dataset.c;document.querySelectorAll('#ch button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTerms()}
 });
-app.addEventListener('input',e=>{if(e.target.id==='q'){L.q=e.target.value;drawList()}});
+app.addEventListener('submit',e=>{if(e.target.id==='tyf'){e.preventDefault();answer($('#ans').value.trim())}});
+app.addEventListener('input',e=>{if(e.target.id==='q'){LS.q=e.target.value;drawTerms()}});
 document.addEventListener('keydown',e=>{
   if(mode!=='quiz'||e.target.tagName==='INPUT')return;
   if(/^[1-4]$/.test(e.key)&&!Q.done&&$('#o0'))answer(+e.key-1);
@@ -409,6 +680,7 @@ document.addEventListener('keydown',e=>{
 function start(d){
   if(d&&d.m)S=d;
   else{try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.m)S=v}catch(e){}}
+  S.bt=S.bt||{};S.f=S.f||'all';S.xp=S.xp||0;
   stats();go('quiz');
 }
 window.claude?.hot?.snapshot?.(()=>S);
